@@ -1,6 +1,7 @@
 name=Smooth Saves
 id=SmoothSaves
 require=\ZombieBuddy
+loadModAfter=\RealUSA
 modversion=0.1.0
 versionMin=42.22
 javaJarFile=media/java/SmoothSaves.jar

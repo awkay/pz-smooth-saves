@@ -154,6 +154,10 @@ Then enable **Smooth Saves** (it requires ZombieBuddy) in the mod list of your s
 asks you to approve Java mods by jar hash; expect to approve this jar on first load and after every
 rebuild (the jar is not signed; not verified in a game run).
 
+Put Smooth Saves **last** in the mod list, after every mod that changes how the game saves. Its
+`mod.info` already says `loadModAfter=\RealUSA`, so the game orders it after Real USA when Real USA
+is enabled and ignores the rule when it is not; any other save-touching mod you have to order by hand.
+
 ## Configuration
 
 `~/Zomboid/smoothsaves.properties`, created with these defaults on first start:
