@@ -1,0 +1,9 @@
+name=Smooth Saves
+id=SmoothSaves
+require=\ZombieBuddy
+modversion=0.1.0
+versionMin=42.22
+javaJarFile=media/java/SmoothSaves.jar
+javaPkgName=com.fulcrologic.smoothsaves
+ZBVersionMin=2.3.0
+description=Incremental, memory-mapped background saves for big maps. Same save format.

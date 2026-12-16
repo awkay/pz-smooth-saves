@@ -1,0 +1,7 @@
+.fixtures/
+.reference/
+build/
+.gradle/
+*.class
+.idea/
+*.iml

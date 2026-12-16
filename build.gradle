@@ -1,0 +1,62 @@
+plugins {
+    id 'java'
+}
+
+// Installed game and ZombieBuddy jars (compileOnly; never shipped). Override with
+// -PpzGameJar=... -PpzZbJar=... if the game lives elsewhere.
+def steamJava = "${System.getProperty('user.home')}/Library/Application Support/Steam/steamapps/common/ProjectZomboid/Project Zomboid.app/Contents/Java"
+def gameJar = providers.gradleProperty('pzGameJar').orElse("${steamJava}/projectzomboid.jar").get()
+def zbJar = providers.gradleProperty('pzZbJar').orElse("${steamJava}/ZombieBuddy.jar").get()
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all,-serial,-processing']
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly files(gameJar, zbJar)
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // Game-class tests (wiring by reflection, vanilla-vs-ours on synthetic grids) need the jars at runtime.
+    testImplementation files(gameJar, zbJar)
+}
+
+jar {
+    archiveFileName = 'SmoothSaves.jar'
+}
+
+test {
+    useJUnitPlatform()
+    maxHeapSize = '4g'
+    systemProperty 'smoothsaves.fixtures', file('.fixtures').absolutePath
+    systemProperty 'smoothsaves.gameJar', gameJar
+    systemProperty 'smoothsaves.zbJar', zbJar
+    testLogging {
+        events = ['passed', 'skipped', 'failed', 'standardOut', 'standardError']
+        exceptionFormat = 'full'
+        showStandardStreams = true
+    }
+}
+
+tasks.register('assembleMod', Sync) {
+    group = 'build'
+    description = 'Lays out build/mod/SmoothSaves for installation.'
+    dependsOn jar
+    into layout.buildDirectory.dir('mod/SmoothSaves')
+    from('mod/SmoothSaves')
+    from(jar) {
+        into '42/media/java'
+    }
+}
