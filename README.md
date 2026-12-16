@@ -143,7 +143,7 @@ testing found no remaining blockers. Details: [docs/specs/test-report.md](docs/s
 
 ```sh
 ./gradlew test          # needs the game installed (the build compiles against its jar)
-./gradlew assembleMod   # -> build/mod/SmoothSaves/{42/mod.info, 42/media/java/SmoothSaves.jar, common/.keep}
+./gradlew assembleMod   # -> build/mod/SmoothSaves/{42/mod.info, 42/poster.png, 42/icon.png, 42/media/java/SmoothSaves.jar, common/.keep}
 ./install-local.sh      # copies build/mod/SmoothSaves to ~/Zomboid/mods/SmoothSaves
 ```
 
@@ -247,6 +247,38 @@ entries no zone uses yet (also ignored by the loader); the next save without the
 files in the game's own way.
 `~/Zomboid/smoothsaves.properties` can be deleted.
 
+## Publishing to the Steam Workshop
+
+```sh
+./gradlew assembleMod
+workshop/stage.sh "change note"   # -> build/workshop/content/mods/SmoothSaves and build/workshop/item.vdf
+steamcmd +login <steam user> +workshop_build_item "$PWD/build/workshop/item.vdf" +quit
+```
+
+- `workshop/description.bbcode` is the Workshop page text; every upload replaces the page's
+  description and title with it, so edit it here, not on the web.
+- `workshop/preview.png` (512 px) is the Workshop image; `mod/SmoothSaves/42/poster.png` (256 px) and
+  `icon.png` (64 px) are the in-game mod list images. All three are resized from one square image
+  (`sips -Z <size> source.png --out ...`). Steam rejects a preview of 1 MB or more.
+- `workshop/publishedfileid` holds the Workshop item id. Without it `stage.sh` creates a new, private
+  item; with it, uploads update that item and leave its visibility alone.
+- Set by hand on the Workshop page, because steamcmd cannot: **ZombieBuddy as a Required Item**, and
+  visibility.
+
+## Upstreaming to Real USA
+
+These changes have been offered to the Real USA author (the design write-up is
+[docs/design.md](docs/design.md)); no answer yet. If Real USA adopts them:
+
+- Smooth Saves must not run alongside Real USA's version: both would patch the same game methods
+  and keep their own layout of `map_meta.bin`/`map_zone.bin`. Either add Real USA's version as
+  `incompatible=` in `mod.info` (if it is a separate mod) or have `Main` stand down when it detects
+  Real USA's own incremental saver (if it is built into Real USA), and log that it did.
+- Then `loadModAfter=\RealUSA` no longer matters for Real USA players; keep Smooth Saves for other
+  large maps only if it still helps there.
+- Update `workshop/description.bbcode` (its "Future" section) to say which Real USA version makes
+  Smooth Saves unnecessary, and upload.
+
 ## Layout
 
 - `src/main/java/com/fulcrologic/smoothsaves/core/`: game-independent code (formats, engines,
@@ -254,5 +286,6 @@ files in the game's own way.
 - `src/main/java/com/fulcrologic/smoothsaves/`: `Main` (ZombieBuddy entry), `Hooks` (what the
   inlined advice calls), `SmoothSaves` (state and logic), `GameMetaSource`/`GameZoneSource`
   (read the live world), `AreaTracker`, and the 44 `Patch_*` classes.
-- `mod/SmoothSaves/`: `mod.info` and the `common/` folder.
+- `mod/SmoothSaves/`: `mod.info`, `poster.png`, `icon.png` and the `common/` folder.
+- `workshop/`: Workshop description, preview image and `stage.sh` (see Publishing).
 - `tools/WriterScan.java`: the scanner behind `docs/specs/writers.md`.

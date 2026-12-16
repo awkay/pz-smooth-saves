@@ -8,3 +8,5 @@ javaJarFile=media/java/SmoothSaves.jar
 javaPkgName=com.fulcrologic.smoothsaves
 ZBVersionMin=2.3.0
 description=Incremental, memory-mapped background saves for big maps. Same save format.
+poster=poster.png
+icon=icon.png

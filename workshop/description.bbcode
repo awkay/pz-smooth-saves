@@ -1,0 +1,33 @@
+Removes the multi-second freezes of the game's hot save on huge maps such as Real USA. Same save format: you can remove the mod at any time.
+
+[h2]What it does[/h2]
+Every hot save (every 12 to 20 seconds) the game rewrites map_meta.bin and map_zone.bin in full on the main thread. On Real USA those are 37 MB together, and the game froze for over a second at a time, sometimes for up to 24 seconds. Smooth Saves rewrites only the cells and zones that changed, in place: about 23 KB and a median of 3 ms per hot save in a Real USA test session. The other hot-save files are written in one bulk write instead of byte by byte.
+
+[h2]Requirements[/h2]
+[list]
+[*]Build 42.22 or later
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853]ZombieBuddy[/url] 2.3.0 or later (approve the Smooth Saves jar in ZombieBuddy's window on first load)
+[*]Single player. In multiplayer it does nothing.
+[/list]
+
+[h2]Verifying your world (optional)[/h2]
+Set [b]check=on[/b] in [b]~/Zomboid/smoothsaves.properties[/b] and restart the game to verify every incremental save against the game's own full save. That costs about as much as a vanilla save, so saves are not faster while it is on. After a session, confirm with:
+[code]grep SmoothSaves ~/Zomboid/console.txt[/code]
+that every "save #" line ends with "check=meta ok(...) zones ok(...)", then set it back to [b]check=off[/b]. Worth doing on a map or mod list nobody has reported on yet, and after a game update.
+
+[h2]Load order[/h2]
+Put Smooth Saves [b]last[/b] in the mod list, after every mod that changes how the game saves. It is ordered after Real USA automatically when Real USA is enabled.
+
+[h2]What has been tested[/h2]
+One Real USA single-player world on macOS, with about 35 other mods. It is not tied to Real USA and should work on any map, but no other map has been run. Windows and Linux use positional writes instead of memory mapping and should work, but have not been tested either.
+
+Every full write (after loading a world, and after sleeping or quitting) checks Smooth Saves' output against the game's own; if they no longer match (a game update, or another mod that changes how the map is saved), Smooth Saves hands those files back to the game for the session. Changes it does not track are caught only by check mode, and the next full save rewrites both files in full either way. Reports from other maps, mod lists and systems are welcome.
+
+[h2]Removing it[/h2]
+Disable it in the mod list. Saves need no conversion: the files keep the game's format, and the next save without the mod rewrites them the game's own way.
+
+[h2]Future[/h2]
+These changes have been offered to the Real USA author. If Real USA adopts them, Smooth Saves will no longer be needed with Real USA, and this page will say when to disable it.
+
+[h2]Details, measurements and bug reports[/h2]
+[url=https://github.com/awkay/pz-smooth-saves]github.com/awkay/pz-smooth-saves[/url]
