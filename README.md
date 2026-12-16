@@ -14,6 +14,44 @@ later, single player. In multiplayer it does nothing. **Only macOS has been run.
 it uses positional writes instead of memory mapping by default (see Portability in
 [docs/design.md](docs/design.md)); none of that has been run on Windows or Linux yet.
 
+## Windows and Linux
+
+Smooth Saves is not tied to macOS. Everything it uses is standard Java (`FileChannel`, the
+`java.lang.foreign` memory API for mapping, `Files.move`), and the speedup comes from writing
+incrementally, not from memory mapping: on every platform a hot save rewrites only the changed
+cells and zones (about 23 KB on the RealUSA save) instead of all 37 MB.
+
+- **How the bytes are written.** With the default `mapping=auto`, macOS writes through a memory map
+  and Windows and Linux use positional writes (`FileChannel.write` at the record's offset).
+  Positional writes measured offline on the same RealUSA files: about 1 ms for the largest
+  `map_meta.bin` area window, 0.8 ms for the largest zone window, p99 up to 4 ms for 100 scattered
+  zones. In the game, expect a few milliseconds per hot save on Windows rather than the 2.86 ms
+  median measured on macOS (an estimate; not measured on Windows).
+- **Why mapping is off by default on Windows.** This is operating-system behaviour, not a Java
+  limit: Windows does not allow a file to be truncated or replaced while it is mapped, and the
+  game's own full save (sleep, quit) truncates these files. Smooth Saves closes its mappings before
+  that save, but if that hook ever failed to apply, the game's full save of those two files would
+  fail on Windows. Positional writes hold nothing open between hot saves, so that cannot happen.
+  `mapping=on` forces mapping on any platform; only use it on Windows after a run has shown the
+  hook works there.
+- **Other Windows differences, handled in the code.** Windows has no file identity key
+  (`fileKey()` is null), so the guard compares the file's length and modification time instead;
+  the atomic rename uses `MOVEFILE_REPLACE_EXISTING`. Details: Portability in
+  [docs/design.md](docs/design.md).
+
+**Not yet run on Windows or Linux.** All tests and both in-game sessions so far were on macOS. To
+verify on Windows:
+
+1. Build and test against the installed jars:
+   `gradlew test -PpzGameJar=<path>\projectzomboid.jar -PpzZbJar=<path>\ZombieBuddy.jar`.
+   The fixture-based tests need a `map_meta.bin` and `map_zone.bin` from a save copied into
+   `.fixtures/` (they are not in the repository); without them those tests are skipped.
+2. Install the mod, play a session with `check=on` and confirm every `[SmoothSaves] save #` line
+   ends with `check=meta ok(...) zones ok(...)`.
+3. Set `check=off`, play again, and compare the `metagrid=` times with the tables below.
+
+Reports from a Windows or Linux run are welcome.
+
 ## Measurements
 
 All numbers are from one RealUSA single-player save on an Apple M1 Pro with 16 GB of RAM, game
