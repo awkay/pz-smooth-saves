@@ -13,7 +13,7 @@ Every hot save (every 12 to 20 seconds) the game rewrites map_meta.bin and map_z
 [h2]Verifying your world (optional)[/h2]
 Set [b]check=on[/b] in [b]~/Zomboid/smoothsaves.properties[/b] and restart the game to verify every incremental save against the game's own full save. That costs about as much as a vanilla save, so saves are not faster while it is on. After a session, confirm with:
 [code]grep SmoothSaves ~/Zomboid/console.txt[/code]
-that every "save #" line ends with "check=meta ok(...) zones ok(...)", then set it back to [b]check=off[/b]. Worth doing on a map or mod list nobody has reported on yet, and after a game update.
+that every save # line ends with check=meta ok(...) zones ok(...), then set it back to [b]check=off[/b]. Worth doing on a map or mod list nobody has reported on yet, and after a game update.
 
 [h2]Load order[/h2]
 Put Smooth Saves [b]last[/b] in the mod list, after every mod that changes how the game saves. It is ordered after Real USA automatically when Real USA is enabled.

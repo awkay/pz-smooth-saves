@@ -41,12 +41,13 @@ rm -rf "$out"
 mkdir -p "$out/content/mods"
 cp -R "$mod" "$out/content/mods/SmoothSaves"
 
-# VDF strings escape backslash and double quote.
-vdf_escape() {
-    sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
-}
-desc=$(vdf_escape < "$here/description.bbcode")
-note=$(printf '%s' "$note" | vdf_escape)
+# steamcmd does not read \" inside a VDF value: the text after the first double quote is lost.
+if grep -q '"' "$here/description.bbcode"; then
+    echo "$here/description.bbcode contains a double quote; steamcmd truncates the description there" >&2
+    exit 1
+fi
+desc=$(cat "$here/description.bbcode")
+case "$note" in *\"*) echo "change note contains a double quote" >&2; exit 1;; esac
 
 {
     echo '"workshopitem"'
