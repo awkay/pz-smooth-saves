@@ -167,7 +167,7 @@ is enabled and ignores the rule when it is not; any other save-touching mod you 
 | `meta` | `on` | incremental map_meta.bin (rooms and buildings) |
 | `zones` | `on` | incremental map_zone.bin (zones) |
 | `fastWrites` | `on` | every other hot-save file is written in one bulk write to a temporary file and renamed into place (vanilla writes byte by byte into the truncated file) |
-| `check` | `on` | after each incremental save, also run the game's own full serialization and compare (see below) |
+| `check` | `off` | after each incremental save, also run the game's own full serialization and compare (see below) |
 | `checkEvery` | `1` | verify every Nth incremental save |
 | `padBytes` | `1048576` | zero padding kept after the data of the two mapped files (room to grow without remapping) |
 | `logEvery` | `1` | log a timing line every Nth save; `0` logs only problems |
@@ -175,8 +175,9 @@ is enabled and ignores the rule when it is not; any other save-touching mod you 
 | `flush` | `on` | flush hot-save writes to storage (fsync/msync) on the World Streamer thread, never the main thread; `off` behaves like the game, which never flushes |
 
 Changes take effect at the next game start. **Check mode costs about as much as the freeze it
-removes** (it runs the game's full serialization to compare against). Leave it on for a session
-or two to verify your world, then set `check=off` (or `checkEvery=20`) to get the speed.
+removes** (it runs the game's full serialization to compare against), so it is off by default. Turn
+it on for a session to verify a world, a new mod list or a game update, then turn it off again (or
+use `checkEvery=20`) to get the speed back.
 
 ## Reading the log
 
@@ -184,12 +185,12 @@ Lines start with `[SmoothSaves]` in `~/Zomboid/console.txt`.
 
 At startup:
 ```
-[SmoothSaves] Smooth Saves 0.1.0 loaded; config: meta=on zones=on fastWrites=on check=on checkEvery=1 padBytes=1048576 logEvery=1 mapping=auto flush=on; files: mapped
-[SmoothSaves] WARN check mode is ON: every incremental save is verified against the game's full serialization, which costs about as much as a vanilla save, so saves are NOT faster yet. ...
+[SmoothSaves] Smooth Saves 0.1.0 loaded; config: meta=on zones=on fastWrites=on check=off checkEvery=1 padBytes=1048576 logEvery=1 mapping=auto flush=on; files: mapped
 [SmoothSaves] 44 patch targets present in this game build
 ```
 If a target is missing (a game update renamed something) the second line says which; check mode
-will report anything that hook would have caught.
+will report anything that hook would have caught. With `check=on` a warning between the two lines
+says saves are not faster while it is on.
 
 First hot save after loading a world is a full write (it costs about two vanilla saves):
 ```
@@ -228,8 +229,9 @@ Warnings start with `[SmoothSaves] WARN`. The ones that matter:
 
 ## Verifying with check mode
 
-1. Keep `check=on`, `checkEvery=1` (the defaults) and play normally for a while: move around,
-   enter buildings, trip an alarm, sleep, drive.
+1. Set `check=on` (with the default `checkEvery=1`) in `~/Zomboid/smoothsaves.properties`,
+   restart the game and play normally for a while: move around, enter buildings, trip an alarm,
+   sleep, drive.
 2. `grep SmoothSaves ~/Zomboid/console.txt`: every `save #` line should end with
    `check=meta ok(...) zones ok(...)`. Any `DIFF` is logged as a warning with the cell or zone.
 3. Compare `meta=`/`zones=` (the incremental cost) with the `check=` times (roughly what vanilla

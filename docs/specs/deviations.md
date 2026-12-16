@@ -281,3 +281,9 @@ first.
   run the game's full save (main thread and `GameLoadingState`'s loading thread) and why they do not
   overlap a hot save; what happens when check mode cannot heal; hook errors; durability (item 28);
   a Portability section (item 31); the zone-string seeds (item 24).
+
+38. **Check mode is off by default.** The spec defaults to `check=on`. With it on, saves cost about
+    what vanilla pays, which defeats the mod for anyone who installs it and does not read the
+    configuration notes, so the default is `check=off`. The self-check against the game's
+    serialization at every full write still runs. An existing `smoothsaves.properties` keeps its
+    value.

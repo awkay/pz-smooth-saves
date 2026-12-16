@@ -9,7 +9,7 @@ found too). `java tools/WriterScan.java <jar> callers pkg/Class.method ...` list
 
 These writers can change a saved byte without Smooth Saves noticing. Each such change stays
 stale in the file until the next full write (the next game full save on sleep or quit rewrites
-both files completely, and check mode, which is on by default, finds and heals it at the next
+both files completely, and check mode, when turned on, finds and heals it at the next
 hot save). None of them runs in normal single-player play as far as the scan shows:
 
 1. **Debug and editor tools**: `zombie.buildingRooms.*` (Building Rooms Editor: `BRERoom.<init>`,

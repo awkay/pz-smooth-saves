@@ -150,8 +150,8 @@ public final class SmoothSaves {
         if (cfg.check) {
             Log.warn("check mode is ON: every " + (cfg.checkEvery == 1 ? "" : cfg.checkEvery + "th ")
                     + "incremental save is verified against the game's full serialization, which costs about as much as a "
-                    + "vanilla save, so saves are NOT faster yet. Set check=off in ~/Zomboid/smoothsaves.properties once the "
-                    + "log shows check=...ok for a while.");
+                    + "vanilla save, so saves are NOT faster while it is on. Set check=off in ~/Zomboid/smoothsaves.properties once "
+                    + "the log shows check=...ok for a while.");
         }
     }
 

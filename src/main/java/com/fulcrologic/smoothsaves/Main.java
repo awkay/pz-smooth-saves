@@ -56,14 +56,14 @@ public final class Main {
                 Log.info(PATCHES.length + " patch targets present in this game build");
             } else {
                 Log.warn((PATCHES.length - missing.size()) + "/" + PATCHES.length + " patch targets present; missing: " + missing
-                        + " (the game version may have changed; check mode will report anything this misses)");
+                        + " (the game version may have changed; check=on in ~/Zomboid/smoothsaves.properties reports anything this misses)");
             }
         } catch (Throwable t) {
             Log.warn("startup failed; the mod stays inactive where it cannot run", t);
         }
         if (!notLoaded.isEmpty()) {
             Log.warn("could not load " + notLoaded.size() + " patch target class(es) before ZombieBuddy applies the patches: "
-                    + notLoaded + " (their hooks may not be applied; check mode will report anything this misses)");
+                    + notLoaded + " (their hooks may not be applied; check=on in ~/Zomboid/smoothsaves.properties reports anything this misses)");
         }
     }
 

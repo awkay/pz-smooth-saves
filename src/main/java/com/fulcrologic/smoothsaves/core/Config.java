@@ -18,7 +18,7 @@ public final class Config {
     public boolean meta = true;
     public boolean zones = true;
     public boolean fastWrites = true;
-    public boolean check = true;
+    public boolean check = false;
     public int checkEvery = 1;
     public long padBytes = 1L << 20;
     public int logEvery = 1;
@@ -38,8 +38,8 @@ public final class Config {
             # bulk + atomic write of the other hot-save files (ChunkSaveWorker.writeBufferToDisk)
             fastWrites=on
             # verification: after an incremental save, also run the game's full serialization and compare
-            # (costs about as much as a vanilla save; turn off once you trust it)
-            check=on
+            # (costs about as much as a vanilla save, so saves are not faster while it is on; turn on to verify a world)
+            check=off
             # verify every Nth incremental save
             checkEvery=1
             # trailing zero padding kept after the data of the memory-mapped files

@@ -18,7 +18,8 @@ class ConfigTest {
         Path f = dir.resolve("Zomboid").resolve("smoothsaves.properties");
         Config c = Config.loadOrCreate(f);
         assertTrue(Files.exists(f));
-        assertTrue(c.meta && c.zones && c.fastWrites && c.check);
+        assertTrue(c.meta && c.zones && c.fastWrites);
+        assertFalse(c.check);
         assertEquals(1, c.checkEvery);
         assertEquals(1 << 20, c.padBytes);
         assertEquals(1, c.logEvery);
