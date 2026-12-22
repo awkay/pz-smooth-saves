@@ -262,6 +262,9 @@ steamcmd +login <steam user> +workshop_build_item "$PWD/build/workshop/item.vdf"
   (`sips -Z <size> source.png --out ...`). Steam rejects a preview of 1 MB or more.
 - `workshop/publishedfileid` holds the Workshop item id. Without it `stage.sh` creates a new, private
   item; with it, uploads update that item and leave its visibility alone.
+- steamcmd cannot set tags. `workshop/set-tags.py 3857456007 "Build 42" QoL` sets them, and nothing
+  else, through the running Steam client. It replaces all existing tags; the allowed ones are in the
+  game's `media/WorkshopTags.txt`.
 - Set by hand on the Workshop page, because steamcmd cannot: **ZombieBuddy as a Required Item**, and
   visibility.
 

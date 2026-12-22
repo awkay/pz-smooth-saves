@@ -8,6 +8,8 @@
 # The first upload creates a private item. Put the id steamcmd prints into workshop/publishedfileid
 # and commit it; later runs then update that item and leave its visibility alone.
 set -eu
+# With CDPATH exported, cd prints the path and corrupts the substitutions below.
+unset CDPATH
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(dirname "$here")
 mod="$root/build/mod/SmoothSaves"
